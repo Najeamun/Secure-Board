@@ -17,15 +17,19 @@ app.use(express.urlencoded({extended: true}));
 app.use(cookieParser());
 
 app.use((req, _res, next) => {
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`, req.body ?? "");
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   next();
 });
+const session_secret = process.env.SESSION_SECRET;
+if (!session_secret) {
+  throw new Error("SESSION_SECRET가 .env에 설정되지 않았습니다.");
+}
 
 const isProduction = process.env.NODE_ENV === "production";
 
 app.use(session({
-  name: "sid", // 필요 시 기존 쿠키 이름과 맞추기
-  secret: process.env.SESSION_SECRET ?? "class-secret-2026",
+  name: "sid",
+  secret: session_secret,
   resave: false,
   saveUninitialized: false,
   cookie: {
@@ -36,7 +40,7 @@ app.use(session({
 }));
 
 app.get("/api/health", (_req, res) => {
-  res.json({ok: true, env: process.env.NODE_ENV, node: process.version});
+  res.json({ok: true});
 });
 
 const CSRF_EXEMPT_PATHS = new Set([
