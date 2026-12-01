@@ -19,9 +19,12 @@ app.use((req, _res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   next();
 });
-
+const session_secret = process.env.SESSION_SECRET;
+if (!session_secret) {
+    throw new Error("SESSION SECRET가 .env에 설정되지 않았습니다.");
+}
 app.use(session({
-  secret: process.env.SESSION_SECRET ?? "class-secret-2026",
+  secret: session_secret,
   resave: false,
   saveUninitialized: true,
   cookie: {
