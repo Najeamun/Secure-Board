@@ -1,6 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcrypt";
 import { pool } from "../db/pool.js";
+import crypto from "node:crypto";
 
 export const authRouter = Router();
 
@@ -73,14 +74,12 @@ authRouter.post("/login", async (req, res, next) => {
 
   req.session.regenerate((err) => {
     if (err) return next(err);
-      req.session.user = userInfo;
-      req.session.save((err) => {
-        if (err) return next(err);
-        res.cookie("lastLoginUser", JSON.stringify(userInfo), {httpOnly: false});
-        res.json(userInfo);
-      });
+    req.session.user = userInfo;
+    req.session.save((err) => {
+      if (err) return next(err);
+      res.json(userInfo);
+    });
   });
-  
 });
 
 authRouter.get("/me", (req, res) => {
@@ -91,9 +90,16 @@ authRouter.get("/me", (req, res) => {
 });
 
 authRouter.post("/logout", (req, res, next) => {
-  req.session.destroy(err => {
+  req.session.destroy((err) => {
     if (err) return next(err);
-      res.clearCookie("connect.sid", {path: "/"});
+    res.clearCookie("sid", { path: "/" });
     res.json({ message: "logout" });
   });
+});
+
+authRouter.get("/csrf", (req, res) => {
+  if (!req.session.csrfToken) {
+    req.session.csrfToken = crypto.randomBytes(32).toString("hex");
+  }
+  res.json({ csrfToken: req.session.csrfToken });
 });
