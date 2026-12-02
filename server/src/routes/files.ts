@@ -49,8 +49,22 @@ fileRouter.post("/upload", requireAuth, upload.single("file"), async (req, res) 
   });
 });
 
-fileRouter.get("/download", (req, res) => {
-  const name = String(req.query.name ?? "");
-  const target = path.join(uploadDir, name);
+fileRouter.get("/download",async (req, res) => {
+  const name = req.query.name;
+  if (typeof name !== "string" || name.length === 0) {
+    return res.status(400).json({ message: "파일이름이 올바르지 않습니다." });
+  }
+  const base = path.resolve(uploadDir);
+  const target = path.resolve(base, name);
+  if (!target.startsWith(base + path.sep)) {
+    return res.status(400).json({ message: "파일이름이 올바르지 않습니다." });
+  }
+  const [rows]: any = await pool.execute(
+    `SELECT * FROM attachments WHERE stored_name = ?`,
+    [name]
+  );
+  if (rows.length === 0) {
+    return res.status(404).json({ message: "파일을 찾을 수 없습니다." });
+  }
   res.sendFile(target);
 });
