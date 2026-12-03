@@ -48,8 +48,8 @@ fileRouter.post("/upload", requireAuth, upload.single("file"), async (req, res) 
     file
   });
 });
-
-fileRouter.get("/download",async (req, res) => {
+ 
+fileRouter.get("/download", requireAuth, async (req, res) => {
   const name = req.query.name;
   if (typeof name !== "string" || name.length === 0) {
     return res.status(400).json({ message: "파일이름이 올바르지 않습니다." });
@@ -60,7 +60,10 @@ fileRouter.get("/download",async (req, res) => {
     return res.status(400).json({ message: "파일이름이 올바르지 않습니다." });
   }
   const [rows]: any = await pool.execute(
-    `SELECT * FROM attachments WHERE stored_name = ?`,
+    `SELECT a.id, a.post_id
+      FROM attachments a
+      JOIN posts p ON a.post_id = p.id
+      WHERE a.stored_name = ?`,
     [name]
   );
   if (rows.length === 0) {
