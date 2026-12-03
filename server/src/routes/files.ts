@@ -69,5 +69,5 @@ fileRouter.get("/download", requireAuth, async (req, res) => {
   if (rows.length === 0) {
     return res.status(404).json({ message: "파일을 찾을 수 없습니다." });
   }
-  res.sendFile(target);
+  res.download(target);
 });
