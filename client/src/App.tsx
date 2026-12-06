@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "./api";
+import { api, clearCsrfTokenCache } from "./api";
 import type { User } from "./types";
 import PostList from "./pages/PostList";
 import PostView from "./pages/PostView";
@@ -29,6 +29,7 @@ export default function App() {
 
   async function logout() {
     await api("/api/auth/logout", "POST");
+    clearCsrfTokenCache();
     setMe(null);
     setPage({name: "list"});
   }

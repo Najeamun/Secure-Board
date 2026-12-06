@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { api } from "../api";
+import { api, clearCsrfTokenCache } from "../api";
 import type { User } from "../types";
 import type { Go } from "../App";
 
@@ -11,7 +11,9 @@ export default function Login({go, onLogin}: {go: Go; onLogin: (user: User) => v
   async function submit(e: FormEvent) {
     e.preventDefault();
     try {
-      onLogin(await api<User>("/api/auth/login", "POST", {email, password}));
+      const user = await api<User>("/api/auth/login", "POST", {email, password});
+      clearCsrfTokenCache();
+      onLogin(user);
     } catch (e) {
       setError((e as Error).message);
     }
